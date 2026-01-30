@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smoke Test Engine - Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== CSS Variables ==================== */
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a24;
+            --bg-elevated: #22222e;
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent-primary: #6366f1;
+            --accent-secondary: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.15);
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            --space-3xl: 64px;
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --transition-fast: 150ms ease;
+            --transition-base: 250ms ease;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(129, 140, 248, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; }
+        p { color: var(--text-secondary); }
+        a { color: var(--accent-primary); text-decoration: none; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            padding: var(--space-md) var(--space-lg);
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 500;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Inputs */
+        .input, .textarea {
+            width: 100%;
+            padding: var(--space-md);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+        }
+        
+        .input:focus, .textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        
+        .textarea { resize: vertical; min-height: 100px; }
+
+        /* Layout */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 var(--space-lg); }
+        .hidden { display: none !important; }
+
+        /* ==================== Navigation ==================== */
+        .nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: var(--space-md) var(--space-lg);
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-brand {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        
+        .nav-links { display: flex; gap: var(--space-md); }
+
+        /* ==================== Home Page ==================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-3xl) var(--space-lg);
+            text-align: center;
+            position: relative;
+        }
+        
+        .hero-content { max-width: 700px; position: relative; z-index: 1; }
+        
+        .hero-badge {
+            display: inline-block;
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: 100px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.25rem;
+            margin-bottom: var(--space-xl);
+        }
+        
+        .hero-glow {
+            position: absolute;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            padding: var(--space-2xl) 0;
+        }
+        
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            text-align: center;
+            transition: all var(--transition-base);
+        }
+        
+        .feature-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-4px);
+        }
+        
+        .feature-icon { font-size: 2.5rem; margin-bottom: var(--space-md); }
+        .feature-card h3 { font-size: 1.1rem; margin-bottom: var(--space-sm); }
+        .feature-card p { font-size: 0.875rem; color: var(--text-muted); }
+
+        /* ==================== Create Page ==================== */
+        .create-page { padding: 100px var(--space-lg) var(--space-3xl); }
+        
+        .create-card {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2xl);
+        }
+        
+        .create-header { text-align: center; margin-bottom: var(--space-xl); }
+        .create-icon { font-size: 3rem; margin-bottom: var(--space-md); }
+        .create-header h1 { font-size: 1.75rem; margin-bottom: var(--space-sm); }
+        
+        .form-group { margin-bottom: var(--space-lg); }
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: var(--space-sm);
+        }
+        .required { color: var(--accent-primary); }
+        .form-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: var(--space-xs); }
+
+        /* ==================== Landing Page ==================== */
+        .landing-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .landing-hero {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-3xl) var(--space-lg);
+            text-align: center;
+            position: relative;
+        }
+        
+        .landing-content { max-width: 600px; position: relative; z-index: 1; }
+        
+        .landing-badge {
+            display: inline-block;
+            padding: var(--space-sm) var(--space-md);
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 100px;
+            font-size: 0.875rem;
+            color: var(--accent-secondary);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .landing-headline { font-size: 3rem; margin-bottom: var(--space-lg); }
+        .landing-value { font-size: 1.25rem; margin-bottom: var(--space-2xl); }
+        
+        .landing-form { max-width: 500px; margin: 0 auto; }
+        .landing-input-group { display: flex; gap: var(--space-sm); margin-bottom: var(--space-md); }
+        .landing-input-group .input { flex: 1; }
+        .landing-hint { font-size: 0.8rem; color: var(--text-muted); }
+        
+        .landing-success {
+            padding: var(--space-xl);
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: var(--radius-lg);
+        }
+        .success-icon { font-size: 2.5rem; margin-bottom: var(--space-md); }
+        .landing-success h3 { color: var(--success); margin-bottom: var(--space-sm); }
+        
+        .landing-chat-btn {
+            margin-top: var(--space-xl);
+            padding: var(--space-md) var(--space-lg);
+        }
+
+        /* ==================== Dashboard ==================== */
+        .dashboard-page { padding: 80px var(--space-lg) var(--space-3xl); }
+        
+        .dashboard-header {
+            padding: var(--space-xl) 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .project-badge {
+            display: inline-block;
+            padding: var(--space-xs) var(--space-md);
+            background: var(--accent-glow);
+            border-radius: 100px;
+            font-family: var(--font-display);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--accent-secondary);
+            margin-bottom: var(--space-md);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            text-align: center;
+        }
+        
+        .stat-card.highlight {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(129, 140, 248, 0.1));
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+        
+        .stat-icon { font-size: 1.5rem; margin-bottom: var(--space-sm); }
+        .stat-value { font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .card h3 { font-size: 1rem; margin-bottom: var(--space-lg); color: var(--text-secondary); }
+
+        /* ==================== Chat Widget ==================== */
+        .chat-widget {
+            position: fixed;
+            bottom: var(--space-lg);
+            right: var(--space-lg);
+            width: 380px;
+            height: 500px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+        }
+        
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-md) var(--space-lg);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .chat-header-info { display: flex; align-items: center; gap: var(--space-md); }
+        .chat-avatar {
+            width: 40px; height: 40px;
+            background: var(--bg-elevated);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .chat-header h4 { font-size: 0.95rem; margin-bottom: 2px; }
+        .chat-status { font-size: 0.75rem; color: var(--success); }
+        
+        .chat-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: var(--space-md);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+        
+        .chat-message { display: flex; gap: var(--space-sm); max-width: 85%; }
+        .message-user { margin-left: auto; flex-direction: row-reverse; }
+        
+        .message-bubble {
+            padding: var(--space-md);
+            border-radius: var(--radius-lg);
+            font-size: 0.9rem;
+        }
+        
+        .message-ai .message-bubble {
+            background: var(--bg-elevated);
+            border-bottom-left-radius: var(--radius-sm);
+        }
+        
+        .message-user .message-bubble {
+            background: var(--accent-primary);
+            border-bottom-right-radius: var(--radius-sm);
+        }
+        
+        .chat-input-form {
+            display: flex;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .chat-input-form .input { flex: 1; padding: var(--space-sm) var(--space-md); }
+        .chat-send {
+            padding: var(--space-sm) var(--space-md);
+            background: var(--accent-primary);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            cursor: pointer;
+        }
+
+        /* ==================== Animations ==================== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-in { animation: fadeIn 0.5s ease forwards; }
+
+        /* ==================== Responsive ==================== */
+        @media (max-width: 1024px) {
+            .features { grid-template-columns: repeat(2, 1fr); }
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .features { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .landing-input-group { flex-direction: column; }
+            .chat-widget { width: 100%; height: 100%; bottom: 0; right: 0; border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-brand">
+            🚀 <span>Smoke Test Engine</span>
+        </div>
+        <div class="nav-links">
+            <button class="btn btn-ghost" onclick="showPage('home')">Home</button>
+            <button class="btn btn-primary" onclick="showPage('create')">Create Test</button>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="page-home" class="page">
+        <section class="hero">
+            <div class="hero-glow"></div>
+            <div class="hero-content animate-in">
+                <div class="hero-badge">🚀 Validate Before You Build</div>
+                <h1 class="hero-title">
+                    Smoke Test<span class="gradient-text"> Engine</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Test if people actually want your product before writing a single line of code.
+                    Create landing pages, capture leads, and measure real interest in minutes.
+                </p>
+                <button class="btn btn-primary" onclick="showPage('create')" style="padding: 16px 32px; font-size: 1.1rem;">
+                    Create New Test →
+                </button>
+            </div>
+        </section>
+        
+        <section class="container">
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Landing Page</h3>
+                    <p>Generate a professional landing page from your business description</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3>Interest Tracking</h3>
+                    <p>Track visits, clicks, and conversions to measure market interest</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>AI Chat</h3>
+                    <p>Qualify leads automatically with intelligent conversation flows</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3>Reports</h3>
+                    <p>Get clear metrics on conversion rates and lead quality</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Create Page -->
+    <div id="page-create" class="page hidden">
+        <div class="create-page">
+            <div class="create-card animate-in">
+                <div class="create-header">
+                    <div class="create-icon">🚀</div>
+                    <h1>Create Smoke Test</h1>
+                    <p style="color: var(--text-secondary);">Describe your business idea and we'll generate a landing page</p>
+                </div>
+                
+                <form id="create-form" onsubmit="createProject(event)">
+                    <div class="form-group">
+                        <label>Business Description <span class="required">*</span></label>
+                        <textarea id="business_description" class="textarea" rows="4" 
+                            placeholder="e.g., An AI-powered tool that helps restaurants manage reservations through WhatsApp"></textarea>
+                        <div class="form-hint">Be specific about what problem you solve</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Target Customer <span class="required">*</span></label>
+                        <input type="text" id="target_customer" class="input" 
+                            placeholder="e.g., Small to medium restaurants in Ireland">
+                        <div class="form-hint">Who is your ideal customer?</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Value Promise <span class="required">*</span></label>
+                        <textarea id="value_promise" class="textarea" rows="3" 
+                            placeholder="e.g., Never miss a booking again. Reduce no-shows by 40%"></textarea>
+                        <div class="form-hint">What's the main benefit for your customers?</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;">
+                        Generate Landing Page →
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Landing Page -->
+    <div id="page-landing" class="page hidden">
+        <div class="landing-page">
+            <section class="landing-hero">
+                <div class="hero-glow"></div>
+                <div class="landing-content animate-in">
+                    <div class="landing-badge">✨ Now Available</div>
+                    <h1 class="landing-headline" id="landing-headline">Transform Your Business</h1>
+                    <p class="landing-value" id="landing-value">Built for you. Delivering results.</p>
+                    
+                    <div id="email-form" class="landing-form">
+                        <div class="landing-input-group">
+                            <input type="email" id="lead-email" class="input" placeholder="Enter your email">
+                            <button class="btn btn-primary" onclick="submitEmail()">Get Early Access</button>
+                        </div>
+                        <p class="landing-hint">Join the waitlist - no spam, unsubscribe anytime</p>
+                    </div>
+                    
+                    <div id="email-success" class="landing-success hidden">
+                        <div class="success-icon">🎉</div>
+                        <h3>You're on the list!</h3>
+                        <p>We'll be in touch soon with exclusive updates.</p>
+                    </div>
+                    
+                    <button class="btn btn-ghost landing-chat-btn" onclick="openChat()">
+                        💬 Have questions? Chat with us
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="page-dashboard" class="page hidden">
+        <div class="dashboard-page container">
+            <div class="dashboard-header">
+                <div class="header-top">
+                    <button class="btn btn-ghost" onclick="showPage('home')">← Back to Projects</button>
+                    <button class="btn btn-secondary" onclick="showPage('landing')">View Landing Page</button>
+                </div>
+                <div class="project-badge" id="dash-project-id">#demo123</div>
+                <h1 id="dash-headline">Your Project</h1>
+                <p id="dash-value" style="color: var(--text-secondary);">Value proposition</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👁️</div>
+                    <div class="stat-value" id="stat-visits">0</div>
+                    <div class="stat-label">Page Visits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🖱️</div>
+                    <div class="stat-value" id="stat-clicks">0</div>
+                    <div class="stat-label">CTA Clicks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👤</div>
+                    <div class="stat-value" id="stat-leads">0</div>
+                    <div class="stat-label">Leads</div>
+                </div>
+                <div class="stat-card highlight">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-value" id="stat-conversion">0%</div>
+                    <div class="stat-label">Conversion</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-value" id="stat-chats">0</div>
+                    <div class="stat-label">Chat Sessions</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Captured Leads</h3>
+                <div id="leads-list">
+                    <p style="color: var(--text-muted); text-align: center; padding: 32px;">
+                        📧 No leads yet. Share your landing page to start collecting leads.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Widget -->
+    <div id="chat-widget" class="chat-widget hidden">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar">🤖</div>
+                <div>
+                    <h4>Sales Assistant</h4>
+                    <span class="chat-status">● Online</span>
+                </div>
+            </div>
+            <button class="chat-close" onclick="closeChat()">×</button>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-message message-ai">
+                <div class="message-bubble">
+                    Hi there! 👋 I'm here to help answer any questions. What would you like to know?
+                </div>
+            </div>
+        </div>
+        
+        <form class="chat-input-form" onsubmit="sendMessage(event)">
+            <input type="text" id="chat-input" class="input" placeholder="Type your message...">
+            <button type="submit" class="chat-send">Send</button>
+        </form>
+    </div>
+
+    <script>
+        // ==================== State Management ====================
+        const state = {
+            currentPage: 'home',
+            project: null,
+            stats: { visits: 0, clicks: 0, submissions: 0, leads: 0, chats: 0 },
+            leads: [],
+            visitorId: 'v_' + Math.random().toString(36).substring(2, 10)
+        };
+
+        // ==================== Page Navigation ====================
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${pageName}`).classList.remove('hidden');
+            state.currentPage = pageName;
+            
+            if (pageName === 'landing' && state.project) {
+                trackEvent('visit');
+            }
+        }
+
+        // ==================== Project Creation ====================
+        function createProject(e) {
+            e.preventDefault();
+            
+            const business = document.getElementById('business_description').value;
+            const customer = document.getElementById('target_customer').value;
+            const value = document.getElementById('value_promise').value;
+            
+            if (!business || !customer || !value) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            // Generate headline from business description
+            const words = business.split(' ').slice(0, 4);
+            const headline = `Transform Your ${words.join(' ').substring(0, 30)}`;
+            const valueText = `Built for ${customer}. ${value}`;
+            
+            state.project = {
+                id: 'demo' + Math.random().toString(36).substring(2, 6),
+                headline,
+                valueText,
+                business,
+                customer,
+                value,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Update landing page
+            document.getElementById('landing-headline').textContent = headline;
+            document.getElementById('landing-value').textContent = valueText;
+            
+            // Update dashboard
+            document.getElementById('dash-project-id').textContent = '#' + state.project.id;
+            document.getElementById('dash-headline').textContent = headline;
+            document.getElementById('dash-value').textContent = valueText;
+            
+            // Reset stats
+            state.stats = { visits: 0, clicks: 0, submissions: 0, leads: 0, chats: 0 };
+            state.leads = [];
+            updateStats();
+            
+            showPage('dashboard');
+        }
+
+        // ==================== Event Tracking ====================
+        function trackEvent(type) {
+            state.stats[type === 'visit' ? 'visits' : type === 'click' ? 'clicks' : 'submissions']++;
+            updateStats();
+            console.log(`📊 Tracked: ${type}`);
+        }
+
+        function updateStats() {
+            document.getElementById('stat-visits').textContent = state.stats.visits;
+            document.getElementById('stat-clicks').textContent = state.stats.clicks;
+            document.getElementById('stat-leads').textContent = state.leads.length;
+            document.getElementById('stat-chats').textContent = state.stats.chats;
+            
+            const conversion = state.stats.visits > 0 
+                ? ((state.stats.submissions / state.stats.visits) * 100).toFixed(1) 
+                : 0;
+            document.getElementById('stat-conversion').textContent = conversion + '%';
+        }
+
+        // ==================== Lead Capture ====================
+        function submitEmail() {
+            const email = document.getElementById('lead-email').value;
+            if (!email || !email.includes('@')) {
+                alert('Please enter a valid email');
+                return;
+            }
+            
+            trackEvent('submit');
+            
+            state.leads.push({
+                email,
+                visitorId: state.visitorId,
+                capturedAt: new Date().toLocaleString()
+            });
+            
+            document.getElementById('email-form').classList.add('hidden');
+            document.getElementById('email-success').classList.remove('hidden');
+            
+            updateLeadsList();
+            updateStats();
+        }
+
+        function updateLeadsList() {
+            const container = document.getElementById('leads-list');
+            if (state.leads.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted); text-align: center; padding: 32px;">
+                    📧 No leads yet. Share your landing page to start collecting leads.
+                </p>`;
+                return;
+            }
+            
+            container.innerHTML = state.leads.map(lead => `
+                <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                    <span style="font-weight: 500;">${lead.email}</span>
+                    <span style="color: var(--text-muted); font-size: 0.875rem;">${lead.capturedAt}</span>
+                </div>
+            `).join('');
+        }
+
+        // ==================== AI Chat ====================
+        const qualifyingQuestions = [
+            "What's your biggest challenge with this right now?",
+            "How are you currently solving this problem?",
+            "What would success look like for you?",
+            "When are you looking to make a decision?",
+            "What's your budget range for a solution like this?"
+        ];
+        let chatTurn = 0;
+
+        function openChat() {
+            trackEvent('click');
+            document.getElementById('chat-widget').classList.remove('hidden');
+            if (state.stats.chats === 0) state.stats.chats++;
+            updateStats();
+        }
+
+        function closeChat() {
+            document.getElementById('chat-widget').classList.add('hidden');
+        }
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            // Generate AI response
+            setTimeout(() => {
+                const response = generateAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 500 + Math.random() * 1000);
+        }
+
+        function addChatMessage(text, role) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = `chat-message message-${role}`;
+            div.innerHTML = `<div class="message-bubble">${text}</div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function generateAIResponse(userMessage) {
+            const lower = userMessage.toLowerCase();
+            let response = '';
+            
+            if (lower.includes('price') || lower.includes('cost') || lower.includes('how much')) {
+                response = "Great question about pricing! We'd love to discuss options that fit your needs. " + qualifyingQuestions[4];
+            } else if (lower.includes('how') || lower.includes('work') || lower.includes('what')) {
+                response = "Thanks for your interest! Our solution is designed to make things simple. " + qualifyingQuestions[chatTurn % qualifyingQuestions.length];
+            } else if (lower.includes('yes') || lower.includes('interested') || lower.includes('sure')) {
+                response = "Excellent! I'd love to learn more about your specific situation. " + qualifyingQuestions[chatTurn % qualifyingQuestions.length];
+            } else {
+                response = "Thank you for sharing! " + qualifyingQuestions[chatTurn % qualifyingQuestions.length];
+            }
+            
+            chatTurn++;
+            return response;
+        }
+
+        // ==================== Initialize ====================
+        console.log('🚀 Smoke Test Engine Demo initialized');
+        console.log('📝 This is a frontend-only demo. In production, data would be saved to a backend.');
+    </script>
+</body>
+</html>
